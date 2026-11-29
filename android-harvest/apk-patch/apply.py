@@ -75,7 +75,7 @@ patch('js/render3d.js', [
     ("M.makePerson(CASHIER2)", "M.makePerson({ ...CASHIER2, glbSkin: 'staff', glbOutfit: this.uniform || null })"),
 ])
 patch('js/home3d.js', [("person = M.makePerson(look);", "person = M.makePerson({ ...look, glbSkin: 'hero' });")])
-patch('js/preview3d.js', [("const pp = M.makePerson(personStyle);", "const pp = M.makePerson({ ...personStyle, glbSkin: what.uni !== undefined ? 'staff' : 'hero' });")])
+patch('js/preview3d.js', [("const pp = M.makePerson(personStyle);", "personStyle.shopPreview = true; const pp = M.makePerson({ ...personStyle, glbSkin: what.uni !== undefined ? 'staff' : 'hero' });")])
 # (6.1.6: the boy/girl switch is back — 宝宝 2026-11-19 — so the shop's 切换为男孩/女孩 button stays)
 
 # v5.9.1: a piece she already wears is previewed on its own over the farm look, so worn pieces don't all show the same full outfit

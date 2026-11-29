@@ -10,8 +10,8 @@ android {
         applicationId = "com.zilo.banmuharvest"
         minSdk = 28
         targetSdk = 34
-        versionCode = 71
-        versionName = "5.5.1"
+        versionCode = 111
+        versionName = "6.3.1"
     }
 
     // fixed debug key (checked in) so every debug build installs over the previous one
