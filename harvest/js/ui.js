@@ -31,7 +31,7 @@ function cmpVer(a, b) {
 async function fetchLatestRelease() {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
   try {
-    const r = await fetch('https://api.github.com/repos/zilo1002/Hark-test-game./releases/latest', { signal: c.signal, headers: { Accept: 'application/vnd.github+json' } });
+    const r = await fetch('https://api.github.com/repos/zilo1002/Sproutbound/releases/latest', { signal: c.signal, headers: { Accept: 'application/vnd.github+json' } });
     if (!r.ok) throw new Error(`http ${r.status}`);
     return await r.json();
   } finally { clearTimeout(t); }
