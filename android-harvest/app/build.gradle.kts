@@ -10,8 +10,8 @@ android {
         applicationId = "com.zilo.banmuharvest"
         minSdk = 28
         targetSdk = 34
-        versionCode = 113
-        versionName = "6.3.3"
+        versionCode = 114
+        versionName = "6.3.4"
         val googleServerClientId = providers.gradleProperty("googleServerClientId")
             .orElse("YOUR_WEB_CLIENT_ID.apps.googleusercontent.com")
         resValue("string", "google_server_client_id", googleServerClientId.get())

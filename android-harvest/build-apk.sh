@@ -4,8 +4,8 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT_DIR=${OUT_DIR:-/workspace/work/out}
-VERSION_CODE=113
-VERSION_NAME=6.3.3
+VERSION_CODE=114
+VERSION_NAME=6.3.4
 SDK=${SDK:-${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}}
 if [ -z "$SDK" ]; then echo "Set ANDROID_HOME or SDK to an Android SDK (platform 35, build-tools 35.0.0)." >&2; exit 2; fi
 export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
@@ -30,8 +30,8 @@ java -jar "$APKSIGNER" sign --v1-signing-enabled false --v2-signing-enabled fals
   --min-sdk-version 28 --lineage "$LIN" \
   --ks "$KS" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey \
   --next-signer --ks "$RKS" --ks-type PKCS12 --ks-pass pass:$RPW --key-pass pass:$RPW --ks-key-alias zilozarael \
-  --out "$B/banmu-harvest-debug.apk" "$B/aligned.apk"
-java -jar "$APKSIGNER" verify -v --print-certs "$B/banmu-harvest-debug.apk" | head -20
-mkdir -p "$OUT_DIR" && cp "$B/banmu-harvest-debug.apk" "$OUT_DIR/banmu-harvest-debug.apk"
-python3 "$HERE/check-apk-doll-assets.py" "$B/banmu-harvest-debug.apk"
-ls -lh "$B/banmu-harvest-debug.apk"
+  --out "$B/sproutbound-debug.apk" "$B/aligned.apk"
+java -jar "$APKSIGNER" verify -v --print-certs "$B/sproutbound-debug.apk" | head -20
+mkdir -p "$OUT_DIR" && cp "$B/sproutbound-debug.apk" "$OUT_DIR/sproutbound-debug.apk"
+python3 "$HERE/check-apk-doll-assets.py" "$B/sproutbound-debug.apk"
+ls -lh "$B/sproutbound-debug.apk"

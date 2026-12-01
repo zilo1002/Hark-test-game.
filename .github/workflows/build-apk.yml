@@ -1,4 +1,4 @@
-# Builds the 半亩·丰收 Android APK on every push to main and publishes it as a GitHub Release asset.
+# Builds the Sproutbound Android APK on every push to main and publishes it as a GitHub Release asset.
 # Same build as local: android-harvest/build-apk.sh (direct Android SDK build: aapt2 → javac → d8 → zipalign → apksigner),
 # with the game in harvest/ bundled into the APK's assets, signed with the checked-in android-harvest/release.keystore ("Zilozarael", v3 key rotation from the old debug.keystore)
 # so every new release installs over the previous one.
@@ -43,7 +43,7 @@ jobs:
         run: |
           chmod +x build-apk.sh
           SDK="$ANDROID_HOME" ./build-apk.sh
-          cp "$OUT_DIR/banmu-harvest-debug.apk" "$OUT_DIR/banmu-harvest.apk"
+          cp "$OUT_DIR/sproutbound-debug.apk" "$OUT_DIR/sproutbound.apk"
           echo "VERSION_NAME=$(grep -m1 '^VERSION_NAME=' build-apk.sh | cut -d= -f2)" >> "$GITHUB_ENV"
 
       # Guard: Google sign-in needs the real Web client ID in the packaged resource.
@@ -51,7 +51,7 @@ jobs:
       - name: Verify Google Web client ID in APK
         run: |
           AAPT2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
-          "$AAPT2" dump resources "$GITHUB_WORKSPACE/dist/banmu-harvest.apk" > /tmp/resources.txt
+          "$AAPT2" dump resources "$GITHUB_WORKSPACE/dist/sproutbound.apk" > /tmp/resources.txt
           grep -A1 'string/google_server_client_id' /tmp/resources.txt
           grep -q 'apps\.googleusercontent\.com' /tmp/resources.txt
           if grep -q 'YOUR_WEB_CLIENT_ID' /tmp/resources.txt; then
@@ -62,11 +62,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: harvest-v${{ env.VERSION_NAME }}
-          name: 半亩·丰收 v${{ env.VERSION_NAME }}
+          name: Sproutbound v${{ env.VERSION_NAME }}
           target_commitish: ${{ github.sha }}
           make_latest: true
           body: |
-            半亩·丰收 安卓安装包（离线可玩，下载 banmu-harvest.apk 直接安装；新版本会覆盖安装，进度保留）。
+            Sproutbound 安卓安装包（离线可玩，下载 sproutbound.apk 直接安装；新版本会覆盖安装，进度保留）。
             Built from ${{ github.sha }}.
-          files: dist/banmu-harvest.apk
+          files: dist/sproutbound.apk
           fail_on_unmatched_files: true

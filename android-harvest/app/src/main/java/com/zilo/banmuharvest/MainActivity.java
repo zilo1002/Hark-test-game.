@@ -263,10 +263,10 @@ public class MainActivity extends Activity {
         cleanOldApks();
         String v = ver == null ? "" : ver.replaceAll("[^0-9A-Za-z._-]", "");
         DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
-        r.setTitle("半亩·丰收 v" + v);
+        r.setTitle("Sproutbound v" + v);
         r.setMimeType(APK_MIME);
         r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
-        r.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "banmu-harvest-" + v + ".apk");
+        r.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "sproutbound-" + v + ".apk");
         updId = dm.enqueue(r);
         prefs().edit().putLong("id", updId).apply();
         return true;

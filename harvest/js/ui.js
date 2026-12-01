@@ -669,7 +669,7 @@ export class UI {
       const latest = await fetchLatestRelease();
       const ver = String(latest.tag_name || '').replace(/^harvest-v/, '');
       const assets = Array.isArray(latest.assets) ? latest.assets : [];
-      const asset = assets.find((a) => a.name === 'banmu-harvest.apk') || assets[0];
+      const asset = assets.find((a) => a.name === 'sproutbound.apk') || assets[0];
       if (!ver || !asset || !asset.browser_download_url) throw new Error('bad release');
       if (cur && cmpVer(ver, cur) <= 0) {
         n.textContent = `当前为最新版（v${cur}）。`;
