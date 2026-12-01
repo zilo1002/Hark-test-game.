@@ -91,8 +91,9 @@ export class UI {
     $('lvGo').onclick = () => { const li = +$('lvGo').dataset.li; this.closeAll(); h.start(li); };
     swipe($('levelGrid').parentNode, (d) => { const n = Math.max(0, Math.min(CFG.areas.length - 1, this.lvPage + d)); if (n !== this.lvPage) { this.lvPage = n; h.tap(); this.renderLevels(); } });
     // 商店
-    this.el.shop = $('shop'); this.shopTab = 'outfit'; this.shopSel = null;
+    this.el.shop = $('shop'); this.el.shopZoom = $('shopZoom'); this.shopTab = 'outfit'; this.shopSel = null;
     for (const b of $('shopTabs').children) b.onclick = () => { this.shopTab = b.dataset.t; this.shopSel = null; this.renderShop(); h.tap(); };
+    $('shopZoomBtn').onclick = () => { const it = itemById(this.shopSel || ''); this.el.shopZoom.querySelector('#zoomName').textContent = it ? it.name : ''; this.renderZoomGrid(); this.openModal(this.el.shopZoom); this.h.shopPreviewBig?.(this.shopView()); h.tap(); };
     $('characterSwitch').onclick = () => { const d = h.data(); const next = isBoyCharacter(d.character) ? 'girl' : 'boy'; h.setCharacter(next); this.renderShop(); h.tap(); };
     $('shopAct').onclick = () => {
       const it = this.shopSel && itemById(this.shopSel); if (!it) return;
@@ -114,7 +115,7 @@ export class UI {
     $('btnDrHome').onclick = () => { this.el.dres.classList.add('hidden'); h.home(); };
     this.el.play.onclick = () => h.play();
     $('btnNext').onclick = () => { this.el.win.classList.add('hidden'); h.next(); };
-    for (const m of [this.el.levels, this.el.settings, this.el.pause, this.el.shop, this.el.orders, this.el.crew, this.el.daily, this.el.book, this.el.warehouse, this.el.menu, this.el.env, this.el.about]) {
+    for (const m of [this.el.levels, this.el.settings, this.el.pause, this.el.shop, this.el.shopZoom, this.el.orders, this.el.crew, this.el.daily, this.el.book, this.el.warehouse, this.el.menu, this.el.env, this.el.about]) {
       m.addEventListener('click', (e) => { if ((e.target === m && !m.classList.contains('dock')) || (e.target.closest && e.target.closest('[data-close]'))) this.closeModal(m); });
     }
     $('optSound').onchange = (e) => { h.setting('sound', e.target.checked); this.renderSound(); };
@@ -454,6 +455,24 @@ export class UI {
     // Building thumbnails temporarily reuses and clears the same WebGL scene. Restore the exact
     // selected item after the grid is complete, so the large preview cannot stay on the last thumb.
     this.h.shopPreview?.(this.shopView());
+  }
+  renderZoomGrid() {
+    const d = this.h.data(), list = this.shopList();
+    const g = $('zoomGrid'); if (!g) return;
+    const afford = (x) => isStar(x) ? starsLeft(d) >= x.starPrice : d.coins >= x.price;
+    const priceHtml = (x) => isStar(x) ? `★${x.starPrice}` : `<i class="gc"></i>${x.price}`;
+    g.innerHTML = '';
+    for (const it of list) {
+      const b = document.createElement('button'), own = it.map ? mapOwned(d, it.map) : d.shop.owned.includes(it.id), on = isOn(d, it.id);
+      b.className = 'zitem' + (own ? ' owned' : afford(it) ? ' can' : ' poor') + (on ? ' on' : '') + (it.id === this.shopSel ? ' sel' : '');
+      b.dataset.id = it.id;
+      const slot = it.slot ? SLOTS.find((x) => x[0] === it.slot)[1] : '';
+      const tag = it.fest ? `<em class="lim">${festName(it)}限定</em>` : it.book ? '<em class="lim bk">图鉴</em>' : '';
+      b.innerHTML = `${tag}<img alt="" src="${this.h.thumb(it) || ''}"><span>${it.name}</span><small>${own ? (on ? (it.slot || it.uni ? '穿着中' : it.pet ? '陪着你' : '已摆放') : '已拥有') : priceHtml(it)}</small>`;
+      b.title = slot ? `${slot} · ${it.name}` : it.name;
+      b.onclick = () => { this.shopSel = it.id; this.h.tap(); this.renderShop(); this.renderZoomGrid(); const sel = itemById(this.shopSel || ''); this.el.shopZoom.querySelector('#zoomName').textContent = sel ? sel.name : ''; this.h.shopPreviewBig?.(this.shopView()); };
+      g.appendChild(b);
+    }
   }
   // what the preview shows: the farmer trying the selected piece on, or the selected decoration
   shopView() {

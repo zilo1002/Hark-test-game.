@@ -83,6 +83,7 @@ const ui = new UI({
   shopOpen: () => { snd.unlock(); snd.play('tap'); ensurePreview(); },
   thumb: (it) => { try { return ensurePreview().thumb(it, data.character, data.shop.eq); } catch (_) { return ''; } },
   shopPreview: (what) => { try { const p = ensurePreview(), c = p.cv, w = c.clientWidth, h = c.clientHeight; if (w > 0 && h > 0) p.size(w, h); p.key = ''; p.show(what); p.render(performance.now() / 1000); } catch (_) {} },
+  shopPreviewBig: (what) => { try { const p = ensurePreviewBig(), c = p.cv, w = c.clientWidth, h = c.clientHeight; if (w > 0 && h > 0) p.size(w, h); p.key = ''; p.show(what); p.render(performance.now() / 1000); } catch (_) {} },
   shopBuy: (id) => {
     const r = Shop.buy(data, id);
     if (r === 'ok') { Save.save(data); applyLook(); if (mode === 'home') ui.renderHome(data); snd.play('restore'); hap.pattern([30, 40, 30], [200, 255]); fx.confetti(R.W, R.H, 60); }
@@ -144,7 +145,7 @@ const ui = new UI({
 });
 
 // 商店 look: the farmer's outfit (3D in levels) and the decorations (estate + level scenery)
-let preview = null;
+let preview = null, previewBig = null;
 let artRefreshQueued = false;
 window.addEventListener('doll-art-ready', () => {
   if (artRefreshQueued) return; artRefreshQueued = true;
@@ -153,6 +154,7 @@ window.addEventListener('doll-art-ready', () => {
   }, 120);
 });
 function ensurePreview() { if (!preview) { preview = new Preview(document.getElementById('shopPrev')); } return preview; }
+function ensurePreviewBig() { if (!previewBig) { previewBig = new Preview(document.getElementById('shopZoomPrev')); } return previewBig; }
 function applyLook() {
   const equipped = Shop.equippedPets(data);
   const hero = Shop.heroStyle(data.shop.eq, data.character), shoulderPet = equipped.active;
