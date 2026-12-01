@@ -31,6 +31,18 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.ClearCredentialException;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.CredentialManagerCallback;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+
 import org.json.JSONObject;
 
 import java.io.File;
@@ -109,6 +121,97 @@ public class MainActivity extends Activity {
                 act.startActivity(i);
             } catch (Exception ignored) { }
         }
+
+        /** Launches the system Google account chooser. The game WebView never handles OAuth. */
+        @JavascriptInterface
+        public void signInWithGoogle() { ((MainActivity) act).signInWithGoogle(); }
+
+        /** Local display profile only; never returns an ID token or touches the game save. */
+        @JavascriptInterface
+        public String getGoogleIdentity() { return ((MainActivity) act).googleIdentityJson(); }
+
+        @JavascriptInterface
+        public void signOutGoogle() { ((MainActivity) act).signOutGoogle(); }
+    }
+
+    // --------------------------------------------------------- Google account sign-in (local only)
+    private SharedPreferences googlePrefs() { return getSharedPreferences("google_identity", MODE_PRIVATE); }
+
+    private String googleIdentityJson() {
+        JSONObject out = new JSONObject();
+        try {
+            out.put("name", googlePrefs().getString("name", ""));
+            out.put("email", googlePrefs().getString("email", ""));
+            return out.toString();
+        } catch (Exception e) { return "{}"; }
+    }
+
+    private void notifyGoogleSignIn(boolean ok, String name, String email, String message) {
+        if (web == null) return;
+        final String script = "if(window.onGoogleSignInResult)window.onGoogleSignInResult(" + ok + ","
+                + JSONObject.quote(name == null ? "" : name) + ","
+                + JSONObject.quote(email == null ? "" : email) + ","
+                + JSONObject.quote(message == null ? "" : message) + ");";
+        web.post(() -> { if (web != null) web.evaluateJavascript(script, null); });
+    }
+
+    private void signInWithGoogle() {
+        final String webClientId;
+        try { webClientId = getString(com.zilo.banmuharvest.R.string.google_server_client_id).trim(); }
+        catch (Exception e) { notifyGoogleSignIn(false, "", "", "Google 登录配置缺失。"); return; }
+        if (webClientId.isEmpty() || webClientId.startsWith("YOUR_")
+                || !webClientId.endsWith(".apps.googleusercontent.com")) {
+            notifyGoogleSignIn(false, "", "", "还没配置 Google Web 客户端 ID，当前仍可游客游玩。");
+            return;
+        }
+        try {
+            GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(webClientId).build();
+            GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(option).build();
+            CredentialManager manager = CredentialManager.create(this);
+            manager.getCredentialAsync(this, request, null, getMainExecutor(),
+                    new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                @Override public void onResult(GetCredentialResponse result) {
+                    Credential credential = result.getCredential();
+                    if (!(credential instanceof CustomCredential)
+                            || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+                        notifyGoogleSignIn(false, "", "", "Google 没有返回可用的账号信息，请重试。");
+                        return;
+                    }
+                    try {
+                        GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(((CustomCredential) credential).getData());
+                        String email = google.getId();
+                        String name = google.getDisplayName();
+                        if (email == null || email.trim().isEmpty()) {
+                            notifyGoogleSignIn(false, "", "", "没有取得 Google 账号邮箱，请重试。");
+                            return;
+                        }
+                        // Keep only the selected profile on this device. Never persist or send the ID token.
+                        googlePrefs().edit().putString("name", name == null ? "" : name)
+                                .putString("email", email).apply();
+                        notifyGoogleSignIn(true, name, email, "");
+                    } catch (Exception e) {
+                        notifyGoogleSignIn(false, "", "", "Google 账号信息读取失败，请重试。");
+                    }
+                }
+                @Override public void onError(GetCredentialException e) {
+                    notifyGoogleSignIn(false, "", "", "登录已取消或暂时不可用；仍可继续游客游玩。");
+                }
+            });
+        } catch (Exception e) {
+            notifyGoogleSignIn(false, "", "", "无法打开 Google 登录；仍可继续游客游玩。");
+        }
+    }
+
+    private void signOutGoogle() {
+        googlePrefs().edit().clear().apply();
+        notifyGoogleSignIn(false, "", "", "已退出 Google 登录；本机游戏存档未更改。");
+        try {
+            CredentialManager.create(this).clearCredentialStateAsync(new ClearCredentialStateRequest(),
+                    null, getMainExecutor(), new CredentialManagerCallback<Void, ClearCredentialException>() {
+                @Override public void onResult(Void result) { }
+                @Override public void onError(ClearCredentialException e) { }
+            });
+        } catch (Exception ignored) { }
     }
 
     // ---------------------------------------------------------------- in-app update download

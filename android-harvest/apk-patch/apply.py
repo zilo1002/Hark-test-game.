@@ -463,12 +463,12 @@ patch('style.css', [("#undressOne, #undressAll {", "#characterSwitch, #undressOn
 # (export / import a save code), and 帮助与支持: privacy policy, terms of service, contact support, credits, about & update
 DOCS_JS = r"""
 const DOCS = {
-  privacy: ['隐私政策', `<p><b>半亩·丰收 隐私政策</b><br>生效日期：2026年11月20日</p>
-<p><b>1. 我们不收集你的个人信息。</b>游戏不需要注册或登录，不会读取姓名、手机号、位置、通讯录、相册或设备标识。</p>
-<p><b>2. 存档只在你的手机里。</b>金币、星星、衣服、庄园等进度只保存在本机的应用存储中，不会上传。卸载游戏或清除应用数据会删除存档，可以先用「导出存档码」备份。</p>
-<p><b>3. 联网只用于更新。</b>只有你在「关于与更新」里点「检查更新」时，游戏才会访问 GitHub 查询新版本并下载安装包。游戏里没有广告、统计或第三方追踪。</p>
+  privacy: ['隐私政策', `<p><b>半亩·丰收 隐私政策</b><br>生效日期：2026年11月29日</p>
+<p><b>1. Google 登录是可选的。</b>游客可以直接玩。你主动选择 Google 登录后，Google 会向应用提供所选账号的姓名和邮箱；应用只在本机保存这两项，用于显示当前登录账号。登录凭据令牌不会保存或发送给游戏服务器。</p>
+<p><b>2. 存档只在你的手机里。</b>金币、星星、衣服、庄园等进度只保存在本机的应用存储中，不会上传，也不会与 Google 账号同步。卸载游戏或清除应用数据会删除存档，可以先用「导出存档码」备份。</p>
+<p><b>3. 联网用途。</b>Google 登录时会连接 Google 完成账号选择；只有你在「关于与更新」里点「检查更新」时，游戏才会访问 GitHub 查询新版本并下载安装包。游戏里没有广告、统计或第三方追踪。</p>
 <p><b>4. 权限。</b>震动：用于操作时的震动反馈（可在设置里关掉）。网络：仅用于检查和下载更新。</p>
-<p><b>5. 未成年人。</b>游戏适合全年龄，不收集任何人的个人信息，包括未成年人。</p>
+<p><b>5. 未成年人。</b>游戏适合全年龄；可以跳过登录以游客身份游玩。若选择 Google 登录，本机将保存所选账号的姓名和邮箱用于显示，请监护人协助管理账号选择。</p>
 <p><b>6. 政策变更。</b>如有调整，会随新版本一起更新，并在这里写明生效日期。</p>
 <p><b>7. 联系我们。</b>有任何问题，请发邮件到 898298758m@gmail.com。</p>`],
   terms: ['服务条款', `<p><b>半亩·丰收 服务条款</b><br>生效日期：2026年11月20日</p>
@@ -649,4 +649,26 @@ patch('js/main.js', [
      "    requestAnimationFrame(wf);\n"
      "  };\n"
      "  const startThumbs = () => {"),
+])
+
+
+# 6.3.2: Android-only Google account sign-in surface. Guest mode/local save remain the default;
+# identity is shown locally and no game data or Google token is uploaded.
+patch('index.html', [
+    ('    <div class="rowh">画质</div>',
+     '    <div class="rowh">账号</div>\n'
+     '    <div class="note" id="googleLoginStatus">游客模式；游戏进度仍保存在本机。</div>\n'
+     '    <button class="small" id="googleSignIn">使用 Google 账号登录</button>\n'
+     '    <button class="small hidden" id="googleSignOut">退出 Google 登录</button>\n'
+     '    <div class="rowh">画质</div>'),
+])
+patch('js/ui.js', [
+    ("    $('optVib').onchange = (e) => h.setting('vib', e.target.checked);",
+     "    $('optVib').onchange = (e) => h.setting('vib', e.target.checked);\n"
+     "    $('googleSignIn').onclick = () => { h.tap(); try { const a = window.AndroidApp; if (a && a.signInWithGoogle) { $('googleLoginStatus').textContent = '正在打开 Google 账号选择…'; a.signInWithGoogle(); } else $('googleLoginStatus').textContent = 'Google 登录仅在 Android 安装版中可用。'; } catch (_) { $('googleLoginStatus').textContent = '暂时无法打开 Google 登录。'; } };\n"
+     "    $('googleSignOut').onclick = () => { h.tap(); try { const a = window.AndroidApp; if (a && a.signOutGoogle) a.signOutGoogle(); } catch (_) {} window.onGoogleSignInResult(false, '', '', '已退出 Google 登录'); };"),
+    ("  renderSettings() {",
+     "  renderSettings() {\n"
+     "    window.onGoogleSignInResult = (ok, name, email, message) => { const s = $('googleLoginStatus'), b = $('googleSignIn'), o = $('googleSignOut'); if (!s || !b || !o) return; if (ok) { s.textContent = `已登录 Google 账号：${name || email}${name && email ? '（' + email + '）' : ''}。游戏存档仍仅保存在本机。`; b.classList.add('hidden'); o.classList.remove('hidden'); } else { s.textContent = message || '游客模式；游戏进度仍保存在本机。'; b.classList.remove('hidden'); o.classList.add('hidden'); } };\n"
+     "    try { const a = window.AndroidApp; if (a && a.getGoogleIdentity) { const x = JSON.parse(a.getGoogleIdentity() || '{}'); if (x.email) window.onGoogleSignInResult(true, x.name || '', x.email, ''); } } catch (_) {}"),
 ])
