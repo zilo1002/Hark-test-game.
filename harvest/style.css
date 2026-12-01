@@ -134,7 +134,7 @@ button { font: inherit; cursor: pointer; border: 0; }
 .shopHead .coinPill { font-size: 17px; }
 .xclose { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(#FF8A6E, #E8452C); color: #fff; font-weight: 900; font-size: 16px; border: 3px solid #fff; box-shadow: 0 3px 0 #A8281A; padding: 0; }
 .shopBody { display: flex; gap: 10px; min-height: 0; flex: 1; }
-.pv { flex: 0 0 168px; display: flex; flex-direction: column; align-items: stretch; background: radial-gradient(circle at 50% 40%, #E6F8D8, #BFE7A6); border: 3px solid #fff; border-radius: 18px; padding: 6px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.06); }
+.pv { position: relative; flex: 0 0 168px; display: flex; flex-direction: column; align-items: stretch; background: radial-gradient(circle at 50% 40%, #E6F8D8, #BFE7A6); border: 3px solid #fff; border-radius: 18px; padding: 6px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.06); }
 .pv canvas { width: 100%; height: 176px; display: block; }
 .pvName { text-align: center; font-weight: 900; font-size: 15px; color: #4A3A20; min-height: 1.2em; }
 .pv .small { margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 5px; }
@@ -523,7 +523,9 @@ button { font: inherit; cursor: pointer; border: 0; }
 .shopCard .pv { min-height: 0; overflow: hidden; }
 .shopCard .pv canvas { display: block; }
 /* shop try-on zoom: large preview overlay */
-.pv .zoomBtn { margin-top: 6px; width: 100%; }
+.pv .zoomBtn { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(#5BC0D8, #2B92B8); box-shadow: 0 3px 0 #1C6A88; color: #fff; font-size: 22px; line-height: 1; display: grid; place-items: center; padding: 0; margin: 0; z-index: 3; }
+.pv .zoomBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1C6A88; }
+.port .pv .zoomBtn { width: 40px; height: 40px; font-size: 20px; }
 .zoomCard { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; }
 .zoomCard .mhead { align-items: center; }
 .zoomCard .pvName { flex: 1; text-align: center; }
