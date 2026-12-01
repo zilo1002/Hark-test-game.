@@ -39,11 +39,24 @@ jobs:
         working-directory: android-harvest
         env:
           OUT_DIR: ${{ github.workspace }}/dist
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
         run: |
           chmod +x build-apk.sh
           SDK="$ANDROID_HOME" ./build-apk.sh
           cp "$OUT_DIR/banmu-harvest-debug.apk" "$OUT_DIR/banmu-harvest.apk"
           echo "VERSION_NAME=$(grep -m1 '^VERSION_NAME=' build-apk.sh | cut -d= -f2)" >> "$GITHUB_ENV"
+
+      # Guard: Google sign-in needs the real Web client ID in the packaged resource.
+      # Fail the build instead of publishing an APK that says "not configured".
+      - name: Verify Google Web client ID in APK
+        run: |
+          AAPT2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          "$AAPT2" dump resources "$GITHUB_WORKSPACE/dist/banmu-harvest.apk" > /tmp/resources.txt
+          grep -A1 'string/google_server_client_id' /tmp/resources.txt
+          grep -q 'apps\.googleusercontent\.com' /tmp/resources.txt
+          if grep -q 'YOUR_WEB_CLIENT_ID' /tmp/resources.txt; then
+            echo "google_server_client_id is still the placeholder" >&2; exit 1
+          fi
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
