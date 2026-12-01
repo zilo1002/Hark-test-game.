@@ -8,6 +8,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.content.Context;
 import android.content.Intent;
@@ -257,18 +259,35 @@ public class MainActivity extends Activity {
     }
 
     boolean startUpdateDownload(String url, String ver) {
-        DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        final DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
         if (dm == null || getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) == null) return false;
-        if (updId >= 0) { int st = dlStatus(dm, updId); if (st == DownloadManager.STATUS_RUNNING || st == DownloadManager.STATUS_PENDING) return true; }
+        if (updId >= 0) { int st = dlStatus(dm, updId); if (st == DownloadManager.STATUS_RUNNING || st == DownloadManager.STATUS_PENDING || st == DownloadManager.STATUS_PAUSED) return true; }
         cleanOldApks();
+        if (updId >= 0) { int st = dlStatus(dm, updId); if (st == DownloadManager.STATUS_RUNNING || st == DownloadManager.STATUS_PENDING || st == DownloadManager.STATUS_PAUSED) return true; }
         String v = ver == null ? "" : ver.replaceAll("[^0-9A-Za-z._-]", "");
-        DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
-        r.setTitle("Sproutbound v" + v);
-        r.setMimeType(APK_MIME);
-        r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
-        r.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "sproutbound-" + v + ".apk");
-        updId = dm.enqueue(r);
+        try {
+            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
+            r.setTitle("Sproutbound v" + v);
+            r.setMimeType(APK_MIME);
+            r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+            r.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "sproutbound-" + v + ".apk");
+            updId = dm.enqueue(r);
+        } catch (Exception e) { return false; }
+        if (updId < 0) return false;
         prefs().edit().putLong("id", updId).apply();
+        // 6.4.1: if the in-app download never really starts (or dies silently), say so and
+        // fall back to the system browser instead of leaving the player staring at nothing.
+        final long id = updId;
+        final String dlUrl = url;
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (id != updId) return;
+            int st = dlStatus(dm, id);
+            if (st == DownloadManager.STATUS_FAILED || st == -1) {
+                note("站内下载没开始，正在帮你用浏览器下载…");
+                updId = -1;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(dlUrl))); } catch (Exception ignored) { }
+            }
+        }, 12000);
         return true;
     }
 
@@ -361,6 +380,9 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try { requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 42); } catch (Exception ignored) { }
+        }
         // 6.2.6: clear update APKs left from the last update, then listen for the next download
         cleanOldApks();
         dlRecv = new BroadcastReceiver() {
