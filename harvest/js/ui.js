@@ -27,11 +27,11 @@ function cmpVer(a, b) {
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
   return 0;
 }
-// latest GitHub release for this game (public API, no auth); 15 s timeout
+// latest Gitee release for this game (public API, no auth); 15 s timeout
 async function fetchLatestRelease() {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
   try {
-    const r = await fetch('https://api.github.com/repos/zilo1002/Sproutbound/releases/latest', { signal: c.signal, headers: { Accept: 'application/vnd.github+json' } });
+    const r = await fetch('https://gitee.com/api/v5/repos/zilozarael/sproutbound/releases/latest', { signal: c.signal, headers: { Accept: 'application/vnd.github+json' } });
     if (!r.ok) throw new Error(`http ${r.status}`);
     return await r.json();
   } finally { clearTimeout(t); }
@@ -683,24 +683,25 @@ export class UI {
       return;
     }
     const cur = this.appVersion();
-    b.disabled = true; b.textContent = '正在检查…'; n.textContent = '正在向 GitHub 查询最新版本…';
+    b.disabled = true; b.textContent = '正在检查…'; n.textContent = '正在查询最新版本…';
     try {
       const latest = await fetchLatestRelease();
       const ver = String(latest.tag_name || '').replace(/^harvest-v/, '');
       const assets = Array.isArray(latest.assets) ? latest.assets : [];
       const asset = assets.find((a) => a.name === 'sproutbound.apk') || assets[0];
-      if (!ver || !asset || !asset.browser_download_url) throw new Error('bad release');
+      const dlUrl = asset ? (asset.browser_download_url || asset.url) : null;
+      if (!ver || !asset || !dlUrl) throw new Error('bad release');
       if (cur && cmpVer(ver, cur) <= 0) {
         n.textContent = `当前为最新版（v${cur}）。`;
       } else {
-        this._updUrl = asset.browser_download_url;
+        this._updUrl = dlUrl;
         b.dataset.armed = '1';
         b.textContent = cur ? `下载新版本 v${ver}` : `下载最新版 v${ver}`;
         n.textContent = cur ? `发现新版本 v${ver}（当前 v${cur}），再点一次开始下载。` : `最新版本是 v${ver}，再点一次开始下载。`;
         setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = '检查更新'; } }, 10000);
       }
     } catch (e) {
-      n.textContent = '检查失败：网络不通或 GitHub 打不开，请检查网络后稍后再试。';
+      n.textContent = '检查失败：网络不通或暂时查不到最新版本，请稍后再试。';
     } finally {
       b.disabled = false;
       if (!b.dataset.armed) b.textContent = '检查更新';

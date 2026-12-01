@@ -4,8 +4,8 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT_DIR=${OUT_DIR:-/workspace/work/out}
-VERSION_CODE=123
-VERSION_NAME=6.4.2
+VERSION_CODE=124
+VERSION_NAME=6.4.3
 SDK=${SDK:-${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}}
 if [ -z "$SDK" ]; then echo "Set ANDROID_HOME or SDK to an Android SDK (platform 35, build-tools 35.0.0)." >&2; exit 2; fi
 export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
