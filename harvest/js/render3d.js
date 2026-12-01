@@ -852,24 +852,24 @@ export class Renderer {
   stackFrame(c, o) {
     // where the stack sits: in the hands (walking), on the mower's rear deck, or on the cart bed
     const a = o ? o.ang : 0, fx = Math.sin(a), fz = Math.cos(a);
-    if (c.kind === 'player' && c.vehicle) return { x: c.x - fx * 17, y: c.y - fz * 17, z: 16, cols: 3, spread: 7.5, fx, fz };
-    if (c.kind === 'worker' && c.fisher) return { x: c.x - fx * 20, y: c.y - fz * 20, z: 10, cols: 2, deep: 3, spread: 6.5, fx, fz };
+    if (c.kind === 'player' && c.vehicle) return { x: c.x - fx * 17, y: c.y - fz * 17, z: 16, cols: 3, deep: 2, spread: 7.5, fx, fz };
+    if (c.kind === 'worker' && c.fisher) return { x: c.x - fx * 20, y: c.y - fz * 20, z: 10, cols: 3, deep: 2, spread: 6.5, fx, fz };
     if (c.kind === 'worker' && c.loader) {
       // v4.9.8: the big loader's load rides its wide rear bed; the forklift's load rides its
-      // front forks, piled full (3x3) — a full pallet on the way to the machine. A loader
+      // front forks, piled in 6s (3x2) — a tidy pallet on the way to the machine. A loader
       // without a kind keeps the old single-loader offset.
-      if (c.loaderKind === 'small') return { x: c.x + fx * 25, y: c.y + fz * 25, z: 11, cols: 3, deep: 3, spread: 6.6, fx, fz };
-      if (c.loaderKind === 'big') return { x: c.x - fx * 24, y: c.y - fz * 24, z: 24, cols: 3, deep: 3, spread: 7.5, fx, fz };
-      return { x: c.x - fx * 17.8 * 1.15, y: c.y - fz * 17.8 * 1.15, z: 21.5, cols: 3, deep: 3, spread: 6.6, fx, fz };
+      if (c.loaderKind === 'small') return { x: c.x + fx * 25, y: c.y + fz * 25, z: 11, cols: 3, deep: 2, spread: 6.6, fx, fz };
+      if (c.loaderKind === 'big') return { x: c.x - fx * 24, y: c.y - fz * 24, z: 24, cols: 3, deep: 2, spread: 7.5, fx, fz };
+      return { x: c.x - fx * 17.8 * 1.15, y: c.y - fz * 17.8 * 1.15, z: 21.5, cols: 3, deep: 2, spread: 6.6, fx, fz };
     }
-    if (c.kind === 'worker' && c.cart) return { x: c.x - fx * 23, y: c.y - fz * 23, z: 15, cols: 2, spread: 7.5, fx, fz };
+    if (c.kind === 'worker' && c.cart) return { x: c.x - fx * 23, y: c.y - fz * 23, z: 15, cols: 3, deep: 2, spread: 7.5, fx, fz };
     // A stacked load has a little weight: vertical bounce follows the gait while its base
     // sways against the carrier's turn, making the layers read as physical objects in 3D.
     const bob = c.moving ? 1.15 + Math.abs(Math.sin(c.walk)) * 2.1 : Math.sin(this.time * 2.1 + (c.seed || 0)) * 0.16;
     const sway = c.moving ? Math.sin(c.walk * 0.5) * 1.25 : Math.sin(this.time * 1.7 + (c.seed || 0)) * 0.25;
-    // v4.9.6: the bag is no longer small (cap to 150) — every on-foot load spreads over a full 4×3
-    // basket instead of a single skinny column, so a full load reads as a plump pile, not a needle.
-    const cols = 4, deep = 3;
+    // 6-in-a-group: every carried load (vehicles and on foot) reads as a 3x2 = 6 block,
+    // instead of 2-in-a-row or 4-in-a-row lines that looked sparse.
+    const cols = 3, deep = 2;
     return { x: c.x + fx * (12 + (deep - 1) * 3) + fz * sway, y: c.y + fz * (12 + (deep - 1) * 3) - fx * sway, z: 22 + bob, cols, deep, spread: 6.5, fx, fz, sway };
   }
 

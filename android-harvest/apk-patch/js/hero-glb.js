@@ -30,8 +30,17 @@ MODELS.boy_suit = { file: 'hero_boy_suit.glb', hs: 44, legAmp: 0.55, armAmp: 0.7
   hip: [0.055, 0.44, -0.03], knee: [0.06, 0.24, -0.019], sh: [0.095, 0.655, -0.022], el: [0.125, 0.565, -0.016], wr: [0.142, 0.49, 0],
   spine: [0, 0.53, -0.009], neck: [0, 0.725, 0.003], head: [0, 0.865, -0.007], headHalf: [0.11, 0.115, 0.115], hairPivot: [0, 0.4, -0.1] };
 // Keep in-world hats roomy over her hair, but use the earlier, less exaggerated fit in the shop try-on.
+// beanie / cap / star / moon / crown were oversized (uniform 1.85/1.45 put them ~2x the head); fit per hat.
 MODELS.girl.hatS = MODELS.girl_base.hatS = 1.85; MODELS.girl.hatDY = MODELS.girl_base.hatDY = 3.9;
 MODELS.girl.shopHatS = MODELS.girl_base.shopHatS = 1.45; MODELS.girl.shopHatDY = MODELS.girl_base.shopHatDY = 2.9;
+const HERO_HAT_FIT = {
+  beanie: { s: 1.30, dy: 2.2, shopS: 1.08, shopDY: 1.6 },
+  cap:    { s: 1.30, dy: 2.2, shopS: 1.08, shopDY: 1.6 },
+  star:   { s: 1.30, dy: 2.2, shopS: 1.08, shopDY: 1.6 },
+  moon:   { s: 1.30, dy: 2.2, shopS: 1.08, shopDY: 1.6 },
+  crown:  { s: 1.20, dy: 2.6, shopS: 1.00, shopDY: 2.0 },
+};
+MODELS.girl.hatFit = MODELS.girl_base.hatFit = HERO_HAT_FIT;
 const PROC_HEAD = [7.7 * 1.08, 7.7 * 1.04, 7.7 * 0.98];   // the procedural head the hats were made for
 const BASE_OVERALLS = '#4F79A9';
 const HAT_S = 1.15, HAT_DY = 2.4;
@@ -129,8 +138,9 @@ function apply(pp, key) {
   for (const c of head.children) if (c.userData.hat && !c.userData.heroFit) {
     c.userData.heroFit = true;
     const shopFit = !!(o && o.shopPreview && M.shopHatS != null);
-    const hs = shopFit ? M.shopHatS : (M.hatS || HAT_S);
-    const dy = shopFit && M.shopHatDY != null ? M.shopHatDY : (M.hatDY != null ? M.hatDY : HAT_DY);
+    const perHat = M.hatFit && o && M.hatFit[o.hat];
+    const hs = perHat ? (shopFit ? perHat.shopS : perHat.s) : (shopFit ? M.shopHatS : (M.hatS || HAT_S));
+    const dy = perHat ? (shopFit ? perHat.shopDY : perHat.dy) : (shopFit && M.shopHatDY != null ? M.shopHatDY : (M.hatDY != null ? M.hatDY : HAT_DY));
     c.position.set(c.position.x * hs, 4 + (c.position.y - 4) * hs - dy, c.position.z * hs + (M.hatDZ || 0)); c.scale.multiplyScalar(hs);
   }
   // scarf, bow tie and basket were made round the procedural chest (neck at y 8.6, radius ~6.6): shrink them onto the model's

@@ -714,9 +714,9 @@ export function makePerson(o = {}) {
   }
   if (o.beard) head.add(mesh(sph(5, 8, 6), o.beard, 0, -4.4, 4.2, 1.1, 0.7, 0.6));
   if (o.hat === 'beanie') {
-    head.add(mesh(dome(8.45, 12, 6), o.capColor || '#E8452C', 0, 2.2, -0.4, 1, 0.92, 1));
-    head.add(mesh(cyl(8.6, 8.6, 2, 12), '#FFFFFF', 0, 2.6, -0.4));
-    head.add(mesh(sph(2.2, 6, 5), '#FFFFFF', 0, 10.4, -0.6));
+    head.add(mesh(dome(7.95, 12, 6), o.capColor || '#E8452C', 0, 2.2, -0.4, 1, 0.90, 1));
+    head.add(mesh(cyl(8.05, 8.05, 1.8, 12), '#FFFFFF', 0, 2.6, -0.4));
+    head.add(mesh(sph(1.9, 6, 5), '#FFFFFF', 0, 9.2, -0.6));
   } else if (o.hat === 'straw') {
     head.add(mesh(cyl(8.4, 8.4, 0.9, 40), '#D2A85B', 0, 4.7, 0));
     head.add(mesh(cyl(5.0, 5.9, 4.2, 32), '#EBCB82', 0, 6.9, -0.2));
@@ -727,8 +727,8 @@ export function makePerson(o = {}) {
       head.add(mesh(sph(0.72, 18, 12), '#F4C542', 4.3, 6.45, 5.45, 1, 1, 0.7));
     }
   } else if (o.hat === 'cap') {
-    head.add(mesh(dome(8.35, 12, 6), o.capColor || '#3B7FE0', 0, 2.4, -0.4, 1, 0.82, 1));
-    head.add(mesh(box(8, 0.9, 6), o.capColor || '#3B7FE0', 0, 2.6, 8.4));
+    head.add(mesh(dome(7.85, 12, 6), o.capColor || '#3B7FE0', 0, 2.4, -0.4, 1, 0.80, 1));
+    head.add(mesh(box(7.2, 0.8, 5.2), o.capColor || '#3B7FE0', 0, 2.6, 7.2));
   }
   else if (o.hat === 'rain') {   // v3.7 渔夫: a yellow sou'wester, long brim at the back
     head.add(mesh(dome(8.35, 12, 6), o.capColor || '#FFC21A', 0, 2.6, -0.4, 1, 0.84, 1));
@@ -754,9 +754,9 @@ export function makePerson(o = {}) {
     for (const s of [-1, 1]) head.add(mesh(sph(3.8, 8, 6), '#FF4D6D', s * 4.4, 9.4, -1.4, 1.25, 0.9, 0.6));
     head.add(mesh(sph(2, 7, 5), '#E8283C', 0, 9.6, -1.0));
   } else if (o.hat === 'crown') {
-    head.add(mesh(cyl(7.0, 6.7, 3.6, 14), '#FFC21A', 0, 7.6, -0.4));
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; head.add(mesh(cone(1.6, 4, 5), '#FFD23F', Math.sin(a) * 6.2, 11.2, -0.4 + Math.cos(a) * 6.2)); head.add(mesh(sph(0.9, 5, 4), '#FFF6B0', Math.sin(a) * 6.2, 13.4, -0.4 + Math.cos(a) * 6.2)); }
-    head.add(mesh(sph(1.4, 6, 5), '#E8283C', 0, 7.6, 6.6)); head.add(mesh(sph(1.1, 6, 5), '#3BA7FF', 4.8, 7.6, 4.2)); head.add(mesh(sph(1.1, 6, 5), '#4CD08A', -4.8, 7.6, 4.2));
+    head.add(mesh(cyl(6.1, 5.9, 2.6, 14), '#FFC21A', 0, 6.6, -0.4));
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; head.add(mesh(cone(1.3, 3, 5), '#FFD23F', Math.sin(a) * 5.2, 8.8, -0.4 + Math.cos(a) * 5.2)); head.add(mesh(sph(0.7, 5, 4), '#FFF6B0', Math.sin(a) * 5.2, 10.2, -0.4 + Math.cos(a) * 5.2)); }
+    head.add(mesh(sph(1.1, 6, 5), '#E8283C', 0, 6.6, 5.8)); head.add(mesh(sph(0.9, 6, 5), '#3BA7FF', 4.1, 6.6, 3.6)); head.add(mesh(sph(0.9, 6, 5), '#4CD08A', -4.1, 6.6, 3.6));
   } else if (o.hat === 'pumpkin') {   // v4.0 B 万圣节 南瓜头: a carved pumpkin worn over the head
     for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; head.add(mesh(sph(4.6, 8, 6), k % 2 ? '#F2871E' : '#E8761A', Math.sin(a) * 5.2, 2.2, -0.4 + Math.cos(a) * 5.2, 0.8, 1.15, 0.8)); }
     head.add(mesh(sph(7.6, 12, 8), '#F2871E', 0, 1.6, -0.2, 1.18, 1.04, 1.18));
@@ -778,16 +778,16 @@ export function makePerson(o = {}) {
     head.add(mesh(box(15, 1.2, 15), '#2A2A3A', 0, 8.0, -0.4, 1, 1, 1));
     head.add(mesh(sph(1, 6, 4), '#FFC21A', 0, 8.8, 0)); head.add(mesh(box(0.8, 0.6, 7), '#FFC21A', 0, 8.6, 3.6)); head.add(mesh(cyl(0.9, 1.4, 4.4, 6), '#FFC21A', 0, 6.2, 7.2));
   } else if (o.hat === 'star') {   // v5.0.7 星星帽: dark blue cap with a gold star on the front
-    head.add(mesh(dome(8.35, 12, 6), '#2A2A5A', 0, 2.4, -0.4, 1, 0.82, 1));
-    head.add(mesh(box(8, 0.9, 6), '#2A2A5A', 0, 2.6, 8.4));
+    head.add(mesh(dome(7.85, 12, 6), '#2A2A5A', 0, 2.4, -0.4, 1, 0.80, 1));
+    head.add(mesh(box(7.2, 0.8, 5.2), '#2A2A5A', 0, 2.6, 7.2));
     const st = new THREE.Group();
     st.add(new THREE.Mesh(sph(1.5, 6, 5), M('#FFD23F')));
     for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k / 5 * Math.PI * 2; const c = new THREE.Mesh(cone(0.95, 2.8, 4), M('#FFD23F')); c.position.set(Math.cos(a) * 2.4, Math.sin(a) * 2.4, 0); c.rotation.z = a - Math.PI / 2; c.castShadow = true; st.add(c); }
-    st.position.set(0, 6.4, 7.6); st.scale.set(1, 1, 0.55); head.add(st);
+    st.position.set(0, 5.8, 6.7); st.scale.set(1, 1, 0.55); head.add(st);
   } else if (o.hat === 'moon') {   // v5.0.7 月亮帽: dark blue cap with a gold crescent
-    head.add(mesh(dome(8.35, 12, 6), '#1A1A3A', 0, 2.4, -0.4, 1, 0.82, 1));
-    head.add(mesh(box(8, 0.9, 6), '#1A1A3A', 0, 2.6, 8.4));
-    const cr = new THREE.Mesh(tor(4.2, 1.1, 4, 12, Math.PI * 1.25), M('#FFD23F')); cr.position.set(0, 6.2, 7.4); cr.rotation.z = 0.6; cr.castShadow = true; head.add(cr);
+    head.add(mesh(dome(7.85, 12, 6), '#1A1A3A', 0, 2.4, -0.4, 1, 0.80, 1));
+    head.add(mesh(box(7.2, 0.8, 5.2), '#1A1A3A', 0, 2.6, 7.2));
+    const cr = new THREE.Mesh(tor(4.2, 1.1, 4, 12, Math.PI * 1.25), M('#FFD23F')); cr.position.set(0, 5.8, 6.5); cr.rotation.z = 0.6; cr.castShadow = true; head.add(cr);
   }
   if (o.pigtails) for (const s of [-1, 1]) head.add(mesh(sph(2.6, 7, 5), hair, s * 7.6, -0.8, -2.2));
   if (o.crown) {   // VIP: chunky gold crown with a red gem
