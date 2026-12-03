@@ -85,8 +85,17 @@ jobs:
           ID=$(curl -sf -X POST "$API/releases" -H 'Content-Type: application/json' \
             -d "$(jq -n --arg t "$GITEE_TOKEN" --arg tag "$TAG" --arg sha "${{ github.sha }}" '{access_token:$t,tag_name:$tag,name:("Sproutbound v"+($tag|ltrimstr("harvest-v"))),body:("Sproutbound 安卓安装包，下载 sproutbound.apk 覆盖安装，进度保留。Built from "+$sha),target_commitish:"master"}')" | jq -r .id)
           [ -n "$ID" ] && [ "$ID" != null ]
+          # keep the newest 5 releases (Gitee: 1 GB attachments per repo)
+          curl -sf "$API/releases?per_page=100&direction=desc&access_token=$GITEE_TOKEN" | jq -r '.[5:][]?.id' | while read -r R; do
+            curl -sf -X DELETE "$API/releases/$R?access_token=$GITEE_TOKEN" || true; done
+          OK=0
           for i in 1 2 3; do
-            curl -sf --max-time 900 -X POST "$API/releases/$ID/attach_files" -F "access_token=$GITEE_TOKEN" -F "file=@dist/sproutbound.apk" && break
+            if curl -sf --max-time 1200 -X POST "$API/releases/$ID/attach_files" -F "access_token=$GITEE_TOKEN" -F "file=@dist/sproutbound.apk"; then OK=1; break; fi
             sleep 10
           done
+          if [ "$OK" != 1 ]; then
+            # never leave a release without the APK: old clients would download the source zip
+            curl -sf -X DELETE "$API/releases/$ID?access_token=$GITEE_TOKEN" || true
+            echo "Gitee upload failed" >&2; exit 1
+          fi
           curl -sf "$API/releases/latest" | jq -e --arg tag "$TAG" '.tag_name==$tag and ([.assets[].name]|index("sproutbound.apk"))!=null'
