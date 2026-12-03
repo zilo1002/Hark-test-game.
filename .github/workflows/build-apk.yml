@@ -90,7 +90,7 @@ jobs:
             curl -sf -X DELETE "$API/releases/$R?access_token=$GITEE_TOKEN" || true; done
           OK=0
           for i in 1 2 3; do
-            if curl -sf --max-time 1200 -X POST "$API/releases/$ID/attach_files" -F "access_token=$GITEE_TOKEN" -F "file=@dist/sproutbound.apk"; then OK=1; break; fi
+            if curl -sf --max-time 3600 -X POST "$API/releases/$ID/attach_files" -F "access_token=$GITEE_TOKEN" -F "file=@dist/sproutbound.apk"; then OK=1; break; fi
             sleep 10
           done
           if [ "$OK" != 1 ]; then
