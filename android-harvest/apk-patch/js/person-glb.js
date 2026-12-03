@@ -19,7 +19,9 @@ const J = {                  // joints in game units (feet at y 0); the body's c
 const BASE_OVERALLS = '#4F79A9';
 // v5.9.6: the model's hair is bigger than the old procedural head, so each hat is scaled round its own base
 // (head-local units) until it encloses the hair: crowns wider than the hair dome, the pumpkin over the whole head.
-const CAP = { p: [0, 2.4, -0.4], s: [0.98, 1.02, 0.98] };
+// 6.4.4: the staff cap / beanie (红色工装, 海军条纹, 明黄雨衣, 星空工装…) were tighter than her wavy hair, so strands poked
+// through the crown; widened round the same band so the hair stays under the hat (shop preview, thumbnails and levels).
+const CAP = { p: [0, 2.4, -0.4], s: [1.15, 1.13, 1.15] };
 const HAT_FIT = {
   straw:   { p: [0, 4.7, 0],    s: [1.36, 1.12, 1.36] },
   cowboy:  { p: [0, 4.9, -0.4], s: [1.4, 1.1, 1.4] },
@@ -27,7 +29,7 @@ const HAT_FIT = {
   chef:    { p: [0, 4.2, -0.4], s: [1.07, 1.04, 1.07] },
   santa:   { p: [0, 5.2, -0.4], s: [1.1, 1.05, 1.1] },
   scholar: { p: [0, 4.1, -0.4], s: [1.04, 1, 1.04], dy: 0.4 },
-  beanie:  { p: [0, 2.2, -0.4], s: [0.96, 0.97, 0.96] },
+  beanie:  { p: [0, 2.2, -0.4], s: [1.15, 1.12, 1.15] },
   cap: CAP, star: CAP, moon: CAP, rain: CAP,
   crown:  { p: [0, 6.6, -0.4], s: [0.95, 0.90, 0.95], dy: 0.2 },
 };

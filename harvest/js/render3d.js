@@ -834,7 +834,9 @@ export class Renderer {
       o.mow.root.children[0].visible = veh; for (const wl of o.mow.wheels) { wl.visible = veh; if (veh && c.moving) wl.rotation.x += dt * sp * 0.2; }
       o.pp.root.position.set(0, veh ? 9 : 0, veh ? -4 : 0);
       o.pp.blob.visible = !veh;
-      M.posePerson(o.pp, { t, walk: c.walk, moving: c.moving && !veh, carry: carry && !veh, cutting: cutting && !veh, fishing: fishing && !veh, actionProgress, seated: veh, seed: 1, axe: c.cutItem === 'log', net: c.cutItem === 'fish', bend: veh ? 0 : bend });
+      // 6.4.4: harvest packed into her back basket is not held in front, so only a loose front stack raises the arms
+      const front = c.stack.some((it) => !isPackableCargo(it)) || (c.incomingItems ? Object.entries(c.incomingItems).some(([it, k]) => k > 0 && !isPackableCargo(it)) : c.incoming > 0);
+      M.posePerson(o.pp, { t, walk: c.walk, moving: c.moving && !veh, carry: front && !veh, cutting: cutting && !veh, fishing: fishing && !veh, actionProgress, seated: veh, seed: 1, axe: c.cutItem === 'log', net: c.cutItem === 'fish', bend: veh ? 0 : bend });
       if (veh) { o.pp.arms[0].rotation.set(-1.2, 0, 0.3); o.pp.arms[1].rotation.set(-1.2, 0, -0.3); o.pp.tool.visible = false; }
     } else if (o.boat) {
       M.posePerson(o.pp, { t, walk: c.walk, moving: false, carry: false, cutting: false, fishing, actionProgress, seated: true, seed: c.seed + 2, net: true, showTool: !carry });
