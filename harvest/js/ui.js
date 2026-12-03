@@ -688,7 +688,7 @@ export class UI {
       const latest = await fetchLatestRelease();
       const ver = String(latest.tag_name || '').replace(/^harvest-v/, '');
       const assets = Array.isArray(latest.assets) ? latest.assets : [];
-      const asset = assets.find((a) => a.name === 'sproutbound.apk') || assets[0];
+      const asset = assets.find((a) => a.name === 'sproutbound.apk') || assets.find((a) => /\.apk$/i.test(a.name || ''));
       const dlUrl = asset ? (asset.browser_download_url || asset.url) : null;
       if (!ver || !asset || !dlUrl) throw new Error('bad release');
       if (cur && cmpVer(ver, cur) <= 0) {

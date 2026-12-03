@@ -70,3 +70,23 @@ jobs:
             Built from ${{ github.sha }}.
           files: dist/sproutbound.apk
           fail_on_unmatched_files: true
+
+      # Mirror to Gitee (the in-app 检查更新 reads gitee.com/zilozarael/sproutbound releases/latest).
+      # Needs repo secret GITEE_TOKEN (Gitee 私人令牌); skipped when it is missing.
+      - name: Publish to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then echo "GITEE_TOKEN not set, skipping Gitee"; exit 0; fi
+          API=https://gitee.com/api/v5/repos/zilozarael/sproutbound
+          TAG="harvest-v$VERSION_NAME"
+          OLD=$(curl -sf "$API/releases/tags/$TAG?access_token=$GITEE_TOKEN" | jq -r '.id // empty' || true)
+          if [ -n "$OLD" ]; then curl -sf -X DELETE "$API/releases/$OLD?access_token=$GITEE_TOKEN" || true; fi
+          ID=$(curl -sf -X POST "$API/releases" -H 'Content-Type: application/json' \
+            -d "$(jq -n --arg t "$GITEE_TOKEN" --arg tag "$TAG" --arg sha "${{ github.sha }}" '{access_token:$t,tag_name:$tag,name:("Sproutbound v"+($tag|ltrimstr("harvest-v"))),body:("Sproutbound 安卓安装包，下载 sproutbound.apk 覆盖安装，进度保留。Built from "+$sha),target_commitish:"master"}')" | jq -r .id)
+          [ -n "$ID" ] && [ "$ID" != null ]
+          for i in 1 2 3; do
+            curl -sf --max-time 900 -X POST "$API/releases/$ID/attach_files" -F "access_token=$GITEE_TOKEN" -F "file=@dist/sproutbound.apk" && break
+            sleep 10
+          done
+          curl -sf "$API/releases/latest" | jq -e --arg tag "$TAG" '.tag_name==$tag and ([.assets[].name]|index("sproutbound.apk"))!=null'
