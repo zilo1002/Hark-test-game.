@@ -12,7 +12,7 @@ const ANIM_GEO = { hen: () => M.henGeo(), cow: () => M.cowGeo(), sheep: () => M.
 export class Preview {
   constructor(canvas) {
     this.cv = canvas;
-    this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
     this.gl.setClearColor(0x000000, 0);
     this.scene = new THREE.Scene();
     this.scene.add(new THREE.HemisphereLight(0xFFFFFF, 0x8AB860, 2.0));
@@ -24,7 +24,7 @@ export class Preview {
     this.key = ''; this.obj = null; this.thumbs = {}; this.character = 'girl'; this.showDisc = true; this.petId = null;
   }
   size(w, h) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     this.gl.setPixelRatio(dpr); this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.w = w; this.h = h;
   }
   _clear() { if (this.obj) { this.stage.remove(this.obj); this.obj = null; } }

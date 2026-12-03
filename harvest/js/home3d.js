@@ -8,7 +8,7 @@ function init() {
   if (renderer) return;
   const canvas = document.getElementById('home3d');
   if (!canvas) return;
-  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene = new THREE.Scene();
@@ -38,8 +38,9 @@ export function renderHome3d({ W, H, dpr, layout, t, look, personX = 190, person
     init(); if (!renderer) return;
     setActors(look, activePet);
     const { s, ox, oy } = layout;
-    const sizeChanged = renderer.domElement.width !== Math.round(W * dpr) || renderer.domElement.height !== Math.round(H * dpr);
-    if (sizeChanged) { renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); }
+    const safeDpr = Math.min(dpr, 1.5);
+    const sizeChanged = renderer.domElement.width !== Math.round(W * safeDpr) || renderer.domElement.height !== Math.round(H * safeDpr);
+    if (sizeChanged) { renderer.setPixelRatio(safeDpr); renderer.setSize(W, H, false); }
     camera.left = 0; camera.right = W; camera.top = H; camera.bottom = 0; camera.updateProjectionMatrix();
     const px = ox + personX * s, py = oy + personY * s;
     person.root.position.set(px, H - py, -py * 0.01);

@@ -456,17 +456,16 @@ function frame(now) {
     if ((ordHudT -= dt) <= 0) { ordHudT = 0.5; credit(); ui.orderHUD(Orders.hudOrder(data, ordItems)); }
     saveT += dt; if (saveT > 5) { saveT = 0; snapshot(); }
   } else {
+    if (!modalOpen) {   // 6.4.6: skip heavy home 2D+3D behind modals; shop preview below still runs
     fx.update(dt);
-    // v5.0.9: the estate's display map / season / night all resolve through the same
-    // helpers the button and the badge use, so the canvas, the button and the badge
-    // always agree — and a stale homeMap (map no longer owned) renders as the default.
     const hm = Shop.effectiveHomeMap(data);
     const homeSeason = Shop.homeSeasonFor(data);
     const homeFestival = hm.mode === 'festival' ? hm.festival : (hm.mode === 'calendar' ? Fest.currentFestival() : null);
     const homeNight = hm.mode === 'map' && hm.map === 'night';
-    updateWalk(dt, ui.page || 1, data, homeNight);   // v5.1.7 庄园散步
+    updateWalk(dt, ui.page || 1, data, homeNight);
     drawHome(R.g, R.W, R.H, { ...data, restoredAt, season: homeSeason, fest: homeFestival, night: homeNight, build: ui.build, selectedDeco: decoEdit }, time, R.dpr, areaRect(), ui.page || 1);
     R.g.setTransform(R.dpr, 0, 0, R.dpr, 0, 0); R.fxScreen(fx);
+    }
     if (preview && ui.shopOpenNow()) {   // turntable preview inside the shop
       const c = preview.cv, w = c.clientWidth, h = c.clientHeight;
       if (w && h && (w !== preview.w || h !== preview.h)) preview.size(w, h);
