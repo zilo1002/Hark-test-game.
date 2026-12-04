@@ -153,6 +153,19 @@ window.addEventListener('doll-art-ready', () => {
     const shop = document.getElementById('shop'); if (shop && !shop.classList.contains('hidden')) ui.renderShop();
   }, 120);
 });
+// 商店缩略图若在人物/宠物模型就绪前画过，只会剩下一个地面盘子：模型一就绪就清缓存，
+// 商店若正开着就重刷一遍（顺带清掉 zoom 的签名，免得缩略图不重画）。
+let glbRefreshQueued = false;
+function glbThumbRefresh() {
+  if (glbRefreshQueued) return; glbRefreshQueued = true;
+  setTimeout(() => { glbRefreshQueued = false;
+    if (preview) preview.thumbs = {};
+    ui._shopSig = null; ui._zoomSig = null;
+    const shop = document.getElementById('shop'); if (shop && !shop.classList.contains('hidden')) ui.renderShop();
+  }, 450);
+}
+window.addEventListener('person-glb-ready', glbThumbRefresh);
+window.addEventListener('pet-glb-ready', glbThumbRefresh);
 function ensurePreview() { if (!preview) { preview = new Preview(document.getElementById('shopPrev')); } return preview; }
 function ensurePreviewBig() { if (!previewBig) { previewBig = new Preview(document.getElementById('shopZoomPrev')); } return previewBig; }
 function applyLook() {

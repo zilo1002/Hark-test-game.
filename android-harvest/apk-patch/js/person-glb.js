@@ -130,6 +130,7 @@ function skinMat(skin) {
 function giveUp() {   // the model could not load: show the procedural figures that were waiting for it
   FAILED = true; LIB = null;
   for (const [pp] of PENDING.splice(0)) pp.body.visible = true;
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('person-glb-ready'));
 }
 
 function load() {

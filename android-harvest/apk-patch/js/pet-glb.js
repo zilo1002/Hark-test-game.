@@ -65,8 +65,10 @@ function load(key) {
       st.lib = { geo, mat: new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }) };
       for (const pp of st.pending.splice(0)) apply(pp, key);
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('pet-glb-ready', { detail: key }));
-    } catch (e) { st.failed = true; console.warn('pet model', key, e); for (const pp of st.pending.splice(0)) pp.body.visible = true; }
-  }, undefined, (e) => { st.failed = true; console.warn('pet model failed, keeping procedural', key, e && e.message); for (const pp of st.pending.splice(0)) pp.body.visible = true; });
+    } catch (e) { st.failed = true; console.warn('pet model', key, e); for (const pp of st.pending.splice(0)) pp.body.visible = true;
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('pet-glb-ready', { detail: key })); }
+  }, undefined, (e) => { st.failed = true; console.warn('pet model failed, keeping procedural', key, e && e.message); for (const pp of st.pending.splice(0)) pp.body.visible = true;
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('pet-glb-ready', { detail: key })); });
 }
 
 function apply(pp, key) {

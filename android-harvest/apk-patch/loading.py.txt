@@ -20,6 +20,7 @@ function __shopItems() { return [...Shop.OUTFITS, ...Shop.STAR_OUTFITS, ...Shop.
      "  thumbCached: (it) => { try { return ensureThumber().cachedThumb(it, data.character, data.shop.eq); } catch (_) { return ''; } },"),
     ("if (preview) preview.thumbs = {}; if (mode === 'home') ui.renderHome(data); },", "__clearThumbs(); if (mode === 'home') ui.renderHome(data); },"),
     ("if (!preview) return; preview.thumbs = {};", "__clearThumbs();"),
+    ("    if (preview) preview.thumbs = {};\n    ui._shopSig = null; ui._zoomSig = null;", "    __clearThumbs();\n    ui._shopSig = null; ui._zoomSig = null;"),
     ("applyLook();\n\ninput.onFirst",
      """applyLook();
 { // v5.9.7 loading screen: progress bar while the person + pet models load and every shop thumbnail is drawn, then 开始游戏
@@ -52,7 +53,10 @@ function __shopItems() { return [...Shop.OUTFITS, ...Shop.STAR_OUTFITS, ...Shop.
     if (started) return; started = true; txt.textContent = '加载数据中…';
     items = __shopItems(); i = 0; setTimeout(step, 30);
   };
-  const tick = (k) => { need.delete(k); show(); if (!need.size) startThumbs(); };
+  // 6.4.7: 人物有 girl 与 girl_base 两个模型，会各发一次 person-glb-ready；等事件安静下来再预渲染，
+  // 免得在 girl_base 还没到时就画了服装缩略图、把空盘子缓存住。
+  let settleT = 0;
+  const tick = (k) => { need.delete(k); show(); if (!need.size) { clearTimeout(settleT); settleT = setTimeout(startThumbs, 700); } };
   window.addEventListener('person-glb-ready', () => tick('person'));
   window.addEventListener('pet-glb-ready', (e) => tick(e.detail));
   setTimeout(() => { if (!started) { need.clear(); startThumbs(); } }, 12000);

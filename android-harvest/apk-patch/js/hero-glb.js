@@ -67,7 +67,8 @@ function load(key) {
     } catch (e) { console.warn('hero model', key, e); fail(st); }
   }, undefined, (e) => { console.warn('hero model failed, keeping procedural', key, e && e.message); fail(st); });
 }
-function fail(st) { st.failed = true; for (const [pp] of st.pending.splice(0)) pp.body.visible = true; }
+function fail(st) { st.failed = true; for (const [pp] of st.pending.splice(0)) pp.body.visible = true;
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('person-glb-ready')); }
 
 // shop-clothes shells on the base body: region 1 torso, 2 its front (apron), 3 feet/shins (boots), 4 legs, 5 sleeves
 function makeShells(geo, hs) {

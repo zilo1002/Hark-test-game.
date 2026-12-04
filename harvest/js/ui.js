@@ -429,19 +429,27 @@ export class UI {
     $('shopCoins').textContent = d.coins.toLocaleString('en-US'); $('coinCount').textContent = d.coins.toLocaleString('en-US'); $('shopStars').textContent = starsLeft(d);
     const afford = (x) => isStar(x) ? starsLeft(d) >= x.starPrice : d.coins >= x.price;
     const priceHtml = (x) => isStar(x) ? `★${x.starPrice}` : `<i class="gc"></i>${x.price}`;
-    const g = $('shopGrid'); g.innerHTML = '';
+    const g = $('shopGrid');
+    const sig = [this.shopTab, d.character, list.map((x) => x.id).join(','), d.coins, starsLeft(d), JSON.stringify(d.shop)].join('|');
     const _fillShop = [];
-    for (const it of list) {
-      const b = document.createElement('button'), own = it.map ? mapOwned(d, it.map) : d.shop.owned.includes(it.id), on = isOn(d, it.id);
-      b.className = 'sitem' + (own ? ' owned' : afford(it) ? ' can' : ' poor') + (on ? ' on' : '') + (it.id === this.shopSel ? ' sel' : '');
-      b.dataset.id = it.id;
-      const slot = it.slot ? SLOTS.find((x) => x[0] === it.slot)[1] : '';
-      const tag = it.fest ? `<em class="lim">${festName(it)}限定</em>` : it.book ? '<em class="lim bk">图鉴</em>' : '';
-      b.innerHTML = `${tag}<img alt="" src=""><span>${it.name}</span><small>${own ? (on ? (it.slot || it.uni ? '穿着中' : it.pet ? '陪着你' : '已摆放') : '已拥有') : priceHtml(it)}</small>`;
-      b.title = slot ? `${slot} · ${it.name}` : it.name;
-      b.onclick = () => { this.shopSel = it.id; this.h.tap(); this.renderShop(); };
-      g.appendChild(b);
-      _fillShop.push({ img: b.querySelector('img'), it });
+    if (sig === this._shopSig && g.children.length === list.length) {
+      // selection-only change: keep the built grid (and its filled thumbnails), just move the highlight
+      for (const b of g.children) b.classList.toggle('sel', b.dataset.id === this.shopSel);
+    } else {
+      this._shopSig = sig;
+      g.innerHTML = '';
+      for (const it of list) {
+        const b = document.createElement('button'), own = it.map ? mapOwned(d, it.map) : d.shop.owned.includes(it.id), on = isOn(d, it.id);
+        b.className = 'sitem' + (own ? ' owned' : afford(it) ? ' can' : ' poor') + (on ? ' on' : '') + (it.id === this.shopSel ? ' sel' : '');
+        b.dataset.id = it.id;
+        const slot = it.slot ? SLOTS.find((x) => x[0] === it.slot)[1] : '';
+        const tag = it.fest ? `<em class="lim">${festName(it)}限定</em>` : it.book ? '<em class="lim bk">图鉴</em>' : '';
+        b.innerHTML = `${tag}<img alt="" src=""><span>${it.name}</span><small>${own ? (on ? (it.slot || it.uni ? '穿着中' : it.pet ? '陪着你' : '已摆放') : '已拥有') : priceHtml(it)}</small>`;
+        b.title = slot ? `${slot} · ${it.name}` : it.name;
+        b.onclick = () => { this.shopSel = it.id; this.h.tap(); this.renderShop(); };
+        g.appendChild(b);
+        _fillShop.push({ img: b.querySelector('img'), it });
+      }
     }
     const it = itemById(this.shopSel), own = it.map ? mapOwned(d, it.map) : d.shop.owned.includes(it.id), on = isOn(d, it.id), a = $('shopAct');
     $('shopName').textContent = it.name;
@@ -454,13 +462,24 @@ export class UI {
     $('shopHow').textContent = this.shopTab === 'star' ? '星星是过关拿到的（每关 1–3 颗）。庄园和星星商店共用一个星星钱包，买了衣服就少了修庄园的星。买不全没关系：回去把老关刷到 3★，星星就回来了。'
       : this.shopTab === 'pet' ? '一次只装备一只宠物；选新的会替换当前宠物。小狗会跟随并偶尔叼回成熟作物，其它宠物跟随但不捡东西；白猫头鹰停在农夫肩上。'
       : fi ? `${fi.name}限定商品只在活动期间（还剩 ${fi.left} 天）出售，买下的永久保留。` : `过关就能拿金币：每关保底 10 + 本关收入的 2% + 每颗星 10；第一次拿到的星星每颗再 +20。${nf ? `下一个节日：${nf.name}（${nf.inDays} 天后）。` : ''}`;
-    // 6.4.6: thumbnails fill 2 per frame off the click so opening the shop does not block; WebGL scene still restored after.
+    // thumbnails fill 2 per frame off the click so opening the shop does not block; a failed
+    // capture is re-queued (thumb() never caches a blank), so a few bad frames can't leave
+    // empty thumbnails behind. The big preview has its own canvas and is not disturbed.
     {
-      let _fi = 0; const _fill = () => { for (let n = 0; n < 2 && _fi < _fillShop.length; n++, _fi++) { const { img, it } = _fillShop[_fi]; if (img.isConnected) { try { img.src = this.h.thumb(it) || ''; } catch (_) {} } } if (_fi < _fillShop.length) requestAnimationFrame(_fill); };
-      if (_fillShop.length) requestAnimationFrame(_fill);
+      const _q = _fillShop.map((e) => ({ ...e, tries: 0 }));
+      const _fill = () => {
+        let n = 0;
+        while (n < 2 && _q.length) {
+          const e = _q.shift(); n++;
+          if (!e.img.isConnected) continue;
+          let src = ''; try { src = this.h.thumb(e.it) || ''; } catch (_) {}
+          if (src) e.img.src = src;
+          else if (++e.tries < 6) _q.push(e);
+        }
+        if (_q.length) requestAnimationFrame(_fill);
+      };
+      if (_q.length) requestAnimationFrame(_fill);
     }
-    // Building thumbnails temporarily reuses and clears the same WebGL scene. Restore the exact
-    // selected item after the grid is complete, so the large preview cannot stay on the last thumb.
     this.h.shopPreview?.(this.shopView());
   }
   renderZoomGrid() {
@@ -468,23 +487,40 @@ export class UI {
     const g = $('zoomGrid'); if (!g) return;
     const afford = (x) => isStar(x) ? starsLeft(d) >= x.starPrice : d.coins >= x.price;
     const priceHtml = (x) => isStar(x) ? `★${x.starPrice}` : `<i class="gc"></i>${x.price}`;
-    g.innerHTML = '';
+    const sig = [this.shopTab, d.character, list.map((x) => x.id).join(','), d.coins, starsLeft(d), JSON.stringify(d.shop)].join('|');
     const _fillZoom = [];
-    for (const it of list) {
-      const b = document.createElement('button'), own = it.map ? mapOwned(d, it.map) : d.shop.owned.includes(it.id), on = isOn(d, it.id);
-      b.className = 'zitem' + (own ? ' owned' : afford(it) ? ' can' : ' poor') + (on ? ' on' : '') + (it.id === this.shopSel ? ' sel' : '');
-      b.dataset.id = it.id;
-      const slot = it.slot ? SLOTS.find((x) => x[0] === it.slot)[1] : '';
-      const tag = it.fest ? `<em class="lim">${festName(it)}限定</em>` : it.book ? '<em class="lim bk">图鉴</em>' : '';
-      b.innerHTML = `${tag}<img alt="" src=""><span>${it.name}</span><small>${own ? (on ? (it.slot || it.uni ? '穿着中' : it.pet ? '陪着你' : '已摆放') : '已拥有') : priceHtml(it)}</small>`;
-      b.title = slot ? `${slot} · ${it.name}` : it.name;
-      b.onclick = () => { this.shopSel = it.id; this.h.tap(); this.renderShop(); this.renderZoomGrid(); const sel = itemById(this.shopSel || ''); this.el.shopZoom.querySelector('#zoomName').textContent = sel ? sel.name : ''; this.h.shopPreviewBig?.(this.shopView()); };
-      g.appendChild(b);
-      _fillZoom.push({ img: b.querySelector('img'), it });
+    if (sig === this._zoomSig && g.children.length === list.length) {
+      for (const b of g.children) b.classList.toggle('sel', b.dataset.id === this.shopSel);
+    } else {
+      this._zoomSig = sig;
+      g.innerHTML = '';
+      for (const it of list) {
+        const b = document.createElement('button'), own = it.map ? mapOwned(d, it.map) : d.shop.owned.includes(it.id), on = isOn(d, it.id);
+        b.className = 'zitem' + (own ? ' owned' : afford(it) ? ' can' : ' poor') + (on ? ' on' : '') + (it.id === this.shopSel ? ' sel' : '');
+        b.dataset.id = it.id;
+        const slot = it.slot ? SLOTS.find((x) => x[0] === it.slot)[1] : '';
+        const tag = it.fest ? `<em class="lim">${festName(it)}限定</em>` : it.book ? '<em class="lim bk">图鉴</em>' : '';
+        b.innerHTML = `${tag}<img alt="" src=""><span>${it.name}</span><small>${own ? (on ? (it.slot || it.uni ? '穿着中' : it.pet ? '陪着你' : '已摆放') : '已拥有') : priceHtml(it)}</small>`;
+        b.title = slot ? `${slot} · ${it.name}` : it.name;
+        b.onclick = () => { this.shopSel = it.id; this.h.tap(); this.renderShop(); this.renderZoomGrid(); const sel = itemById(this.shopSel || ''); this.el.shopZoom.querySelector('#zoomName').textContent = sel ? sel.name : ''; this.h.shopPreviewBig?.(this.shopView()); };
+        g.appendChild(b);
+        _fillZoom.push({ img: b.querySelector('img'), it });
+      }
     }
     {
-      let _fi = 0; const _fill = () => { for (let n = 0; n < 2 && _fi < _fillZoom.length; n++, _fi++) { const { img, it } = _fillZoom[_fi]; if (img.isConnected) { try { img.src = this.h.thumb(it) || ''; } catch (_) {} } } if (_fi < _fillZoom.length) requestAnimationFrame(_fill); };
-      if (_fillZoom.length) requestAnimationFrame(_fill);
+      const _q = _fillZoom.map((e) => ({ ...e, tries: 0 }));
+      const _fill = () => {
+        let n = 0;
+        while (n < 2 && _q.length) {
+          const e = _q.shift(); n++;
+          if (!e.img.isConnected) continue;
+          let src = ''; try { src = this.h.thumb(e.it) || ''; } catch (_) {}
+          if (src) e.img.src = src;
+          else if (++e.tries < 6) _q.push(e);
+        }
+        if (_q.length) requestAnimationFrame(_fill);
+      };
+      if (_q.length) requestAnimationFrame(_fill);
     }
   }
   // what the preview shows: the farmer trying the selected piece on, or the selected decoration
@@ -682,7 +718,7 @@ export class UI {
     try { const w = typeof window !== 'undefined' ? window.AndroidApp : null; if (w && typeof w.openUrl === 'function') { w.openUrl(url); return; } } catch (e) { /* fall through */ }
     window.open(url, '_blank');
   }
-  // 检查更新: ask GitHub for the latest release tag and compare with this build.
+  // 检查更新: ask Gitee for the latest release tag and compare with this build.
   // newer → arm the button (same two-tap idiom as 重置全部进度); second tap downloads.
   // same → "当前为最新版"; unreachable → say so plainly, never pretend success.
   async checkUpdate() {
@@ -703,9 +739,13 @@ export class UI {
       const assets = Array.isArray(latest.assets) ? latest.assets : [];
       const asset = assets.find((a) => a.name === 'sproutbound.apk') || assets.find((a) => /\.apk$/i.test(a.name || ''));
       const dlUrl = asset ? (asset.browser_download_url || asset.url) : null;
-      if (!ver || !asset || !dlUrl) throw new Error('bad release');
+      if (!ver) throw new Error('bad release');
       if (cur && cmpVer(ver, cur) <= 0) {
         n.textContent = `当前为最新版（v${cur}）。`;
+      } else if (!asset || !dlUrl) {
+        // 6.4.7: 新版刚发（GitHub 已有包），安装包还在往 Gitee 传——发布项先建好、包随后到。
+        // 先不报“发现新版本”，等 Gitee 那边传完再提示下载，免得检查更新误报失败。
+        n.textContent = '新版本正在同步到国内服务器，传完后就能下载，稍后再点一次检查更新。';
       } else {
         this._updUrl = dlUrl;
         b.dataset.armed = '1';
