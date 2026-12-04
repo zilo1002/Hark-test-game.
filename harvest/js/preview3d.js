@@ -71,7 +71,7 @@ export class Preview {
       const personStyle = what.uni !== undefined ? { ...WORKER_BASE, ...(what.style || {}), character: what.character || 'girl', dollRole: isBoyCharacter(what.character) ? what.character : 'farmer' } : heroStyle(what.eq, what.character);
       if (what.owlCompanion) personStyle.owlCompanion = true;
       const pp = M.makePerson(personStyle); pp.blob.visible = false; out.pp = pp; out.obj = pp.root;
-      out.view = this._fitObjectView(pp.root, 31, 0.78, aspect); out.showDisc = true;
+      out.view = this._fitObjectView(pp.root, 31, 0.58, aspect); out.showDisc = true;   // 6.5.0: tighter margin — the whole figure (head to feet) stays in frame with a margin on every side
     } else if (what.kind === 'pet' || (what.kind === 'animal' && (what.id === 'dog' || what.id === 'cat'))) {
       const p = what.kind === 'pet' ? petById(what.id) : null; out.petId = what.id;
       const kind = p ? p.pet : what.id, col = p ? p.col : (kind === 'dog' ? petById('dogShiba').col : petById('catOrange').col);

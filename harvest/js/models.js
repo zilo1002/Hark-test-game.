@@ -628,8 +628,8 @@ export function makePerson(o = {}) {
   else torso.add(mesh(cap(6.4, 4.0, 6, 18), o.vest || o.shirt || '#FFFFFF', 0, 5.2, 0, 1.05, 1.05, 0.92));
   const front = (geo, c, y, zs = 0.9) => mesh(geo, c, 0, y, 0, 1, 1, zs);
   if (o.vest) {
-    torso.add(front(panel(6.6, 6.75, 7.2, 0.9), o.shirt || '#FFFFFF', 7.6));
-    for (const y of [5.6, 3.4]) torso.add(mesh(sph(0.6, 5, 4), '#7A5A10', 0, y, 6.25));
+    torso.add(front(panel(6.8, 6.95, 7.8, 0.9), o.shirt || '#FFFFFF', 7.6));
+    for (const y of [5.6, 3.4]) torso.add(mesh(sph(0.6, 5, 4), '#7A5A10', 0, y, 6.75));
   }
   if (o.overalls) {   // trousers part round the hips + a fitted bib + two buttons
     torso.add(mesh(cyl(6.55, 6.9, 6.2, 12), o.overalls, 0, 3.4, 0, 1, 1, 0.9));
@@ -647,7 +647,14 @@ export function makePerson(o = {}) {
       torso.add(mesh(sph(0.62, 5, 4), o.apronDot || '#FF6F92', Math.sin(a) * R, y, Math.cos(a) * R * 0.9, 1, 1, 0.5));
     }
   }
-  if (o.bowtie) torso.add(mesh(box(4.2, 1.8, 1.2), o.bowColor || '#C8352A', 0, 10.6, 6.0));
+  if (o.bowtie) torso.add(mesh(box(4.2, 1.8, 1.2), o.bowColor || '#C8352A', 0, 10.6, 5.3));
+  if (o.catSuit) {   // 6.5.0 黑西装猫猫 procedural tail: fluffy spheres curved off the back of the torso (torso-local back is -Z);
+    // base sphere is embedded in the torso capsule, the rest curve down/back clear of the swinging legs (legs at x ±2.7).
+    // heroFit skips hero-glb's torso refit loop (the APK hero body has no procedural tail; the girl tint carries the suit).
+    for (const [y, z, r] of [[-2, -5.2, 2.6], [-3.5, -7.5, 2.4], [-5, -9.5, 2.2], [-6.5, -11, 1.9]]) {
+      const tm = mesh(sph(1, 16, 12), '#1C1C22', 0, y, z, r, r, r); tm.userData.heroFit = true; torso.add(tm);
+    }
+  }
   if (o.basket) {
     // Little woven harvest basket, carried at the farmer's hip and shared by the shop model.
     const bg = new THREE.Group(); bg.position.set(8.0, -0.2, 2.6); torso.add(bg);
@@ -714,8 +721,8 @@ export function makePerson(o = {}) {
   }
   if (o.beard) head.add(mesh(sph(5, 8, 6), o.beard, 0, -4.4, 4.2, 1.1, 0.7, 0.6));
   if (o.hat === 'beanie') {
-    head.add(mesh(dome(7.95, 12, 6), o.capColor || '#E8452C', 0, 2.2, -0.4, 1, 0.90, 1));
-    head.add(mesh(cyl(8.05, 8.05, 1.8, 12), '#FFFFFF', 0, 2.6, -0.4));
+    head.add(mesh(dome(7.95, 12, 6), o.capColor || '#E8452C', 0, 2.2, -0.4, 1.16, 0.92, 1.09));
+    head.add(mesh(cyl(8.90, 8.90, 1.8, 12), '#FFFFFF', 0, 2.6, -0.4));
     head.add(mesh(sph(1.9, 6, 5), '#FFFFFF', 0, 9.2, -0.6));
   } else if (o.hat === 'straw') {
     head.add(mesh(cyl(8.4, 8.4, 0.9, 40), '#D2A85B', 0, 4.7, 0));
@@ -727,8 +734,8 @@ export function makePerson(o = {}) {
       head.add(mesh(sph(0.72, 18, 12), '#F4C542', 4.3, 6.45, 5.45, 1, 1, 0.7));
     }
   } else if (o.hat === 'cap') {
-    head.add(mesh(dome(7.85, 12, 6), o.capColor || '#3B7FE0', 0, 2.4, -0.4, 1, 0.80, 1));
-    head.add(mesh(box(7.2, 0.8, 5.2), o.capColor || '#3B7FE0', 0, 2.6, 7.2));
+    head.add(mesh(dome(7.85, 12, 6), o.capColor || '#3B7FE0', 0, 2.4, -0.4, 1.17, 0.84, 1.09));
+    head.add(mesh(box(8.8, 0.8, 5.2), o.capColor || '#3B7FE0', 0, 2.6, 7.2));
   }
   else if (o.hat === 'rain') {   // v3.7 渔夫: a yellow sou'wester, long brim at the back
     head.add(mesh(dome(8.35, 12, 6), o.capColor || '#FFC21A', 0, 2.6, -0.4, 1, 0.84, 1));
@@ -754,9 +761,10 @@ export function makePerson(o = {}) {
     for (const s of [-1, 1]) head.add(mesh(sph(3.8, 8, 6), '#FF4D6D', s * 4.4, 9.4, -1.4, 1.25, 0.9, 0.6));
     head.add(mesh(sph(2, 7, 5), '#E8283C', 0, 9.6, -1.0));
   } else if (o.hat === 'crown') {
-    head.add(mesh(cyl(6.1, 5.9, 2.6, 14), '#FFC21A', 0, 6.6, -0.4));
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; head.add(mesh(cone(1.3, 3, 5), '#FFD23F', Math.sin(a) * 5.2, 8.8, -0.4 + Math.cos(a) * 5.2)); head.add(mesh(sph(0.7, 5, 4), '#FFF6B0', Math.sin(a) * 5.2, 10.2, -0.4 + Math.cos(a) * 5.2)); }
-    head.add(mesh(sph(1.1, 6, 5), '#E8283C', 0, 6.6, 5.8)); head.add(mesh(sph(0.9, 6, 5), '#3BA7FF', 4.1, 6.6, 3.6)); head.add(mesh(sph(0.9, 6, 5), '#4CD08A', -4.1, 6.6, 3.6));
+    head.add(mesh(cyl(8.6, 8.4, 2.6, 14), '#FFC21A', 0, 5.7, -0.4));
+    head.add(mesh(dome(7.95, 12, 6), '#FFC21A', 0, 5.6, -0.4, 1, 0.45, 1));   // inner cap: the hair dome (peak 8.7) stays under it, nothing pokes through the open top
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; head.add(mesh(cone(1.3, 3, 5), '#FFD23F', Math.sin(a) * 7.8, 8.4, -0.4 + Math.cos(a) * 7.8)); head.add(mesh(sph(0.7, 5, 4), '#FFF6B0', Math.sin(a) * 7.8, 10.0, -0.4 + Math.cos(a) * 7.8)); }
+    head.add(mesh(sph(1.1, 6, 5), '#E8283C', 0, 5.7, 8.0)); head.add(mesh(sph(0.9, 6, 5), '#3BA7FF', 6.8, 5.7, 4.5)); head.add(mesh(sph(0.9, 6, 5), '#4CD08A', -6.8, 5.7, 4.5));
   } else if (o.hat === 'pumpkin') {   // v4.0 B 万圣节 南瓜头: a carved pumpkin worn over the head
     for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; head.add(mesh(sph(4.6, 8, 6), k % 2 ? '#F2871E' : '#E8761A', Math.sin(a) * 5.2, 2.2, -0.4 + Math.cos(a) * 5.2, 0.8, 1.15, 0.8)); }
     head.add(mesh(sph(7.6, 12, 8), '#F2871E', 0, 1.6, -0.2, 1.18, 1.04, 1.18));
@@ -778,18 +786,27 @@ export function makePerson(o = {}) {
     head.add(mesh(box(15, 1.2, 15), '#2A2A3A', 0, 8.0, -0.4, 1, 1, 1));
     head.add(mesh(sph(1, 6, 4), '#FFC21A', 0, 8.8, 0)); head.add(mesh(box(0.8, 0.6, 7), '#FFC21A', 0, 8.6, 3.6)); head.add(mesh(cyl(0.9, 1.4, 4.4, 6), '#FFC21A', 0, 6.2, 7.2));
   } else if (o.hat === 'star') {   // v5.0.7 星星帽: dark blue cap with a gold star on the front
-    head.add(mesh(dome(7.85, 12, 6), '#2A2A5A', 0, 2.4, -0.4, 1, 0.80, 1));
-    head.add(mesh(box(7.2, 0.8, 5.2), '#2A2A5A', 0, 2.6, 7.2));
+    head.add(mesh(dome(7.85, 12, 6), '#2A2A5A', 0, 2.4, -0.4, 1.17, 0.84, 1.09));
+    head.add(mesh(box(8.8, 0.8, 5.2), '#2A2A5A', 0, 2.6, 7.2));
     const st = new THREE.Group();
     st.add(new THREE.Mesh(sph(1.5, 6, 5), M('#FFD23F')));
     for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k / 5 * Math.PI * 2; const c = new THREE.Mesh(cone(0.95, 2.8, 4), M('#FFD23F')); c.position.set(Math.cos(a) * 2.4, Math.sin(a) * 2.4, 0); c.rotation.z = a - Math.PI / 2; c.castShadow = true; st.add(c); }
-    st.position.set(0, 5.8, 6.7); st.scale.set(1, 1, 0.55); head.add(st);
+    st.position.set(0, 5.8, 6.6); st.scale.set(1, 1, 0.55); head.add(st);
   } else if (o.hat === 'moon') {   // v5.0.7 月亮帽: dark blue cap with a gold crescent
-    head.add(mesh(dome(7.85, 12, 6), '#1A1A3A', 0, 2.4, -0.4, 1, 0.80, 1));
-    head.add(mesh(box(7.2, 0.8, 5.2), '#1A1A3A', 0, 2.6, 7.2));
-    const cr = new THREE.Mesh(tor(4.2, 1.1, 4, 12, Math.PI * 1.25), M('#FFD23F')); cr.position.set(0, 5.8, 6.5); cr.rotation.z = 0.6; cr.castShadow = true; head.add(cr);
+    head.add(mesh(dome(7.85, 12, 6), '#1A1A3A', 0, 2.4, -0.4, 1.17, 0.84, 1.09));
+    head.add(mesh(box(8.8, 0.8, 5.2), '#1A1A3A', 0, 2.6, 7.2));
+    const cr = new THREE.Mesh(tor(4.2, 1.1, 4, 12, Math.PI * 1.25), M('#FFD23F')); cr.position.set(0, 5.8, 6.6); cr.rotation.z = 0.6; cr.castShadow = true; head.add(cr);
   }
   if (o.pigtails) for (const s of [-1, 1]) head.add(mesh(sph(2.6, 7, 5), hair, s * 7.6, -0.8, -2.2));
+  if (o.catSuit) {   // 6.5.0 黑西装猫猫 procedural cat ears (APK girl path is a plain tint — these give the procedural/web look its ears).
+    // userData.ears ONLY (never userData.hat): hero-glb refits ears with its own loop, person-glb refitHat skips them.
+    // base y 5.5 is embedded in the hair dome; when a hat is worn the ears fold down flat inside the dome instead of poking out.
+    for (const s of [-1, 1]) {
+      const ear = mesh(cone(2.0, 4.2, 6), '#1C1C22', s * 4.7, 7.6, -0.8, 1, 1, 0.7); ear.rotation.z = s * -0.15; ear.userData.ears = true; head.add(ear);
+      const inner = mesh(cone(1.1, 2.4, 5), '#E8A0B0', s * 4.7, 7.2, 0.3, 1, 1, 0.5); inner.rotation.z = s * -0.15; inner.userData.ears = true; head.add(inner);
+    }
+    if (o.hat) for (const c of head.children) if (c.userData.ears) { c.position.y = c.position.y > 7.4 ? 6.2 : 5.9; c.scale.setScalar(0.6); c.rotation.x = 2.6; }
+  }
   if (o.crown) {   // VIP: chunky gold crown with a red gem
     head.add(mesh(cyl(5.6, 5.2, 3.2, 10), '#FFC21A', 0, 8.6, -0.4));
     for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; head.add(mesh(cone(1.5, 3.4, 5), '#FFD23F', Math.sin(a) * 4.6, 11.6, -0.4 + Math.cos(a) * 4.6)); }

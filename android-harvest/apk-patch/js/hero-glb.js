@@ -144,6 +144,14 @@ function apply(pp, key) {
     const dy = perHat ? (shopFit ? perHat.shopDY : perHat.dy) : (shopFit && M.shopHatDY != null ? M.shopHatDY : (M.hatDY != null ? M.hatDY : HAT_DY));
     c.position.set(c.position.x * hs, 4 + (c.position.y - 4) * hs - dy, c.position.z * hs + (M.hatDZ || 0)); c.scale.multiplyScalar(hs);
   }
+  // cat ears (procedural catSuit): refit like a hat (same scale/set-down as the dome hats) but via their own
+  // loop — they are tagged userData.ears, never userData.hat, so the hat loop above leaves them alone.
+  for (const c of head.children) if (c.userData.ears && !c.userData.heroFit) {
+    c.userData.heroFit = true;
+    const shopFit = !!(o && o.shopPreview && M.shopHatS != null);
+    const hs = shopFit ? 1.08 : 1.30, dy = shopFit ? 1.6 : 2.2;
+    c.position.set(c.position.x * hs, 4 + (c.position.y - 4) * hs - dy, c.position.z * hs); c.scale.multiplyScalar(hs);
+  }
   // scarf, bow tie and basket were made round the procedural chest (neck at y 8.6, radius ~6.6): shrink them onto the model's
   const kk = (M.sh[0] * HS + 0.6) / 6.6;
   for (const c of torso.children) {
